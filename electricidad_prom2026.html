@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electricidad | PROM 2026</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{
+    font-family:"Segoe UI",Arial,sans-serif;
+    background:
+        radial-gradient(circle at 15% 10%,rgba(0,140,255,.10),transparent 28%),
+        radial-gradient(circle at 85% 65%,rgba(108,99,255,.08),transparent 30%),
+        #f7faff;
+    color:#142033;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background-image:radial-gradient(circle,rgba(0,119,255,.18) 1px,transparent 1px);
+    background-size:55px 55px;opacity:.25;z-index:-2;
+}
+
+/* NAVEGACIÓN */
+nav{
+    position:fixed;top:18px;left:50%;transform:translateX(-50%);
+    width:min(1150px,92%);padding:13px 18px;display:flex;
+    align-items:center;justify-content:space-between;
+    background:rgba(255,255,255,.88);backdrop-filter:blur(18px);
+    border:1px solid rgba(0,119,255,.15);border-radius:18px;
+    box-shadow:0 8px 30px rgba(25,70,120,.10);z-index:1000;
+}
+.nav-brand{color:#142033;text-decoration:none;font-weight:900;letter-spacing:1px;white-space:nowrap}
+.nav-brand span{color:#087ee8}
+.nav-links{display:flex;gap:5px;list-style:none}
+.nav-links a{
+    position:relative;display:block;padding:9px 12px;color:#52657d;
+    text-decoration:none;font-size:.86rem;border-radius:10px;transition:.3s
+}
+.nav-links a:hover{color:#087ee8;background:rgba(0,119,255,.07)}
+.nav-links a::after{
+    content:"";position:absolute;bottom:3px;left:50%;width:0;height:2px;
+    background:#087ee8;transform:translateX(-50%);transition:.3s
+}
+.nav-links a:hover::after{width:50%}
+.prom{color:#087ee8!important;font-weight:900}
+
+/* HERO */
+header{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    align-items:center;text-align:center;padding:120px 20px 60px
+}
+.hero-badge{
+    padding:8px 18px;margin-bottom:25px;border:1px solid rgba(0,119,255,.25);
+    border-radius:50px;color:#087ee8;background:rgba(0,119,255,.05);
+    font-size:.78rem;letter-spacing:3px;font-weight:800
+}
+.electric-icon{font-size:75px;margin-bottom:18px;animation:electricGlow 1.8s infinite alternate}
+@keyframes electricGlow{
+    from{filter:drop-shadow(0 0 5px #087ee8);transform:scale(1)}
+    to{filter:drop-shadow(0 0 12px #087ee8) drop-shadow(0 0 28px rgba(98,70,199,.45));transform:scale(1.08)}
+}
+header h1{
+    font-size:clamp(2.5rem,7vw,6rem);font-weight:900;text-transform:uppercase;
+    letter-spacing:4px;line-height:1.05;
+    background:linear-gradient(90deg,#142033,#087ee8,#6246c7,#142033);
+    background-size:300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+    animation:titleGradient 6s linear infinite
+}
+@keyframes titleGradient{0%{background-position:0%}100%{background-position:300%}}
+header p{max-width:850px;margin-top:30px;color:#53677f;font-size:1.1rem;line-height:1.8}
+.hero-buttons{display:flex;gap:15px;margin-top:45px;flex-wrap:wrap;justify-content:center}
+.scroll-button{
+    padding:14px 28px;border:1px solid #087ee8;border-radius:50px;color:#087ee8;
+    text-decoration:none;transition:.3s
+}
+.scroll-button:hover{background:#087ee8;color:white;box-shadow:0 0 15px rgba(8,126,232,.3)}
+.scroll-button.secondary{border-color:#d5dce6;color:#52657d}
+.scroll-button.secondary:hover{background:#f0f5fb;color:#087ee8;box-shadow:none}
+
+/* SECCIONES */
+section{scroll-margin-top:100px}
+.section-title{text-align:center;margin-bottom:80px}
+.section-label{color:#087ee8;font-size:.78rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;margin-bottom:15px}
+.section-title h2{font-size:clamp(2rem,5vw,3.5rem);color:#142033;margin-bottom:15px}
+.section-title p{color:#718096;line-height:1.7}
+
+/* LÍNEA DE TIEMPO */
+.timeline-section{width:min(1200px,90%);margin:auto;padding:110px 0}
+.timeline{position:relative;width:100%}
+.timeline::before{
+    content:"";position:absolute;top:0;bottom:0;left:50%;width:4px;
+    transform:translateX(-50%);
+    background:linear-gradient(to bottom,#087ee8,#2463d4,#6246c7,#087ee8);
+    box-shadow:0 0 8px rgba(8,126,232,.35),0 0 20px rgba(8,126,232,.15)
+}
+.timeline-progress{
+    position:absolute;top:0;left:50%;width:8px;height:0;transform:translateX(-50%);
+    background:#fff;box-shadow:0 0 8px #087ee8,0 0 20px rgba(8,126,232,.5);
+    z-index:2;transition:height .15s linear
+}
+.timeline-item{
+    width:50%;padding:20px 50px;position:relative;opacity:0;
+    transform:translateY(60px);transition:opacity .8s ease,transform .8s ease
+}
+.timeline-item.visible{opacity:1;transform:translateY(0)}
+.timeline-item:nth-child(odd){left:0;text-align:right}
+.timeline-item:nth-child(even){left:50%;text-align:left}
+.timeline-dot{
+    position:absolute;top:35px;width:22px;height:22px;border-radius:50%;
+    background:#087ee8;border:4px solid #f7faff;
+    box-shadow:0 0 8px rgba(8,126,232,.7),0 0 20px rgba(8,126,232,.4);
+    z-index:5;animation:pulse 2s infinite
+}
+.timeline-item:nth-child(odd) .timeline-dot{right:-11px}
+.timeline-item:nth-child(even) .timeline-dot{left:-11px}
+
+/* TARJETAS */
+.card{
+    padding:30px;border-radius:20px;
+    background:linear-gradient(145deg,#fff,#f4f8fd);
+    border:1px solid rgba(8,126,232,.15);
+    box-shadow:0 12px 35px rgba(30,70,110,.10);transition:.4s
+}
+.card:hover{transform:translateY(-10px) scale(1.02);border-color:#087ee8;box-shadow:0 12px 35px rgba(8,126,232,.15),0 0 25px rgba(8,126,232,.08)}
+.card-icon{font-size:2rem;margin-bottom:15px}
+.year{font-size:2rem;font-weight:900;color:#087ee8}
+.card h3{margin:10px 0 15px;font-size:1.5rem;color:#17263b}
+.card p{color:#596b80;line-height:1.7}
+
+/* DATO CURIOSO */
+.curiosity-section{width:min(1050px,90%);margin:auto;padding:110px 0}
+.curiosity-box{
+    display:grid;grid-template-columns:.9fr 1.1fr;gap:35px;padding:35px;
+    border-radius:28px;background:linear-gradient(145deg,#fff,#f5f8ff);
+    border:1px solid rgba(98,70,199,.18);box-shadow:0 15px 45px rgba(40,70,120,.10)
+}
+.curiosity-icon{font-size:4rem;margin-bottom:15px}
+.curiosity-info h2{
+    font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.15;margin-bottom:20px;
+    background:linear-gradient(90deg,#142033,#087ee8,#6246c7);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent
+}
+.curiosity-info p{color:#596b80;line-height:1.8}
+.curiosity-highlight{
+    margin-top:20px;padding:15px 18px;border-left:3px solid #087ee8;
+    background:rgba(8,126,232,.05);color:#34485f;font-weight:600
+}
+
+/* VIDEO */
+.video-container{
+    width:100%;max-width:380px;aspect-ratio:9/16;margin:auto;overflow:hidden;
+    border-radius:24px;background:#fff;border:2px solid rgba(8,126,232,.20);
+    box-shadow:0 15px 40px rgba(30,70,110,.12),0 0 25px rgba(8,126,232,.08);
+    position:relative
+}
+.video-container iframe{width:100%;height:100%;border:none;display:block}
+
+/* GLOSARIO */
+.glossary-section{width:min(1200px,90%);margin:auto;padding:110px 0}
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.glossary-card{
+    position:relative;padding:24px;min-height:180px;border-radius:18px;
+    background:linear-gradient(145deg,#fff,#f5f8fc);
+    border:1px solid rgba(8,126,232,.13);box-shadow:0 8px 25px rgba(30,70,110,.07);
+    transition:.35s;overflow:hidden
+}
+.glossary-card::before{
+    content:"";position:absolute;top:0;left:0;width:4px;height:100%;
+    background:#087ee8;box-shadow:0 0 12px rgba(8,126,232,.3)
+}
+.glossary-card:hover{transform:translateY(-7px);border-color:#087ee8;box-shadow:0 12px 30px rgba(8,126,232,.13)}
+.glossary-number{color:#8a9aae;font-size:.75rem;font-weight:900;letter-spacing:2px}
+.glossary-card h3{margin:10px 0;color:#087ee8;font-size:1.15rem}
+.glossary-card p{color:#596b80;line-height:1.65;font-size:.92rem}
+
+/* CUADRO COMPARATIVO */
+.circuits-section{width:min(1200px,92%);margin:auto;padding:110px 0}
+.table-wrapper{overflow-x:auto;border-radius:22px;border:1px solid rgba(8,126,232,.15);box-shadow:0 15px 40px rgba(30,70,110,.10)}
+.comparison-table{width:100%;border-collapse:collapse;min-width:900px;background:#fff}
+.comparison-table th{padding:20px;color:#087ee8;background:#eef6ff;border-bottom:1px solid rgba(8,126,232,.15);font-size:1rem}
+.comparison-table td{padding:18px;color:#596b80;line-height:1.55;border-bottom:1px solid #e8edf3;vertical-align:top}
+.comparison-table tr:hover td{background:#f4f9ff}
+.comparison-table td:first-child{color:#17263b;font-weight:800;width:18%}
+.series{color:#087ee8}.parallel{color:#6246c7}.mixed{color:#c47719}
+
+/* FINAL */
+.final-section{text-align:center;padding:120px 20px;background:linear-gradient(180deg,transparent,rgba(0,119,255,.06))}
+.final-section h2{
+    font-size:clamp(2rem,5vw,4rem);
+    background:linear-gradient(90deg,#087ee8,#142033,#6246c7);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent
+}
+.final-section p{max-width:800px;margin:25px auto 0;color:#718096;line-height:1.8}
+
+/* AUTOR */
+.author-section{text-align:center;padding:100px 20px}
+.author-card{
+    display:inline-block;padding:35px 55px;border-radius:25px;background:#fff;
+    border:1px solid rgba(8,126,232,.15);box-shadow:0 15px 40px rgba(30,70,110,.10)
+}
+.author-label{color:#718096;font-size:.75rem;letter-spacing:4px;text-transform:uppercase}
+.author-name{margin-top:12px;font-size:clamp(1.5rem,4vw,2.4rem);font-weight:900;letter-spacing:2px;color:#17263b}
+.author-name span{color:#087ee8}
+.author-promo{margin-top:12px;color:#6246c7;font-weight:900;letter-spacing:5px}
+
+/* FOOTER */
+footer{text-align:center;padding:35px;color:#718096;border-top:1px solid #e5ebf2;line-height:1.7}
+footer strong{color:#087ee8}
+.back-top{
+    position:fixed;right:25px;bottom:25px;width:48px;height:48px;
+    display:flex;align-items:center;justify-content:center;border-radius:50%;
+    color:#087ee8;text-decoration:none;background:rgba(255,255,255,.9);
+    border:1px solid rgba(8,126,232,.25);backdrop-filter:blur(10px);
+    transition:.3s;z-index:900
+}
+.back-top:hover{background:#087ee8;color:#fff;box-shadow:0 0 20px rgba(8,126,232,.35)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+    .nav-links a{padding:8px;font-size:.75rem}
+    .curiosity-box{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+    nav{position:absolute;top:10px;flex-direction:column;gap:10px}
+    .nav-links{flex-wrap:wrap;justify-content:center}
+    header{padding-top:160px}
+    .timeline::before{left:20px;transform:none}
+    .timeline-progress{left:20px;transform:none}
+    .timeline-item,.timeline-item:nth-child(odd),.timeline-item:nth-child(even){
+        width:100%;left:0;text-align:left;padding-left:60px;padding-right:0
+    }
+    .timeline-item:nth-child(odd) .timeline-dot,.timeline-item:nth-child(even) .timeline-dot{
+        left:9px;right:auto
+    }
+    .card{padding:24px}
+    .author-card{padding:30px 20px}
+}
+</style>
+</head>
+
+<body id="inicio">
+
+<nav>
+<a href="#inicio" class="nav-brand">⚡ <span>ELECTRICIDAD</span></a>
+<ul class="nav-links">
+<li><a href="#inicio">Inicio</a></li>
+<li><a href="#timeline">Línea de tiempo</a></li>
+<li><a href="#curiosidad">Dato curioso</a></li>
+<li><a href="#glosario">Glosario</a></li>
+<li><a href="#circuitos">Circuitos</a></li>
+<li><a href="#autor">Autor</a></li>
+<li><a href="#autor" class="prom">PROM 2026</a></li>
+</ul>
+</nav>
+
+<header>
+<div class="hero-badge">FÍSICA • TECNOLOGÍA • ELECTRICIDAD</div>
+<div class="electric-icon">⚡</div>
+<h1>Recorrido Histórico<br>de la Electricidad</h1>
+<p>
+La electricidad ha transformado profundamente la historia de la humanidad.
+Desde los primeros descubrimientos de la electricidad estática hasta la
+electrónica moderna, numerosos científicos e inventores han contribuido a
+comprenderla y utilizarla para cambiar nuestra forma de vivir.
+</p>
+<div class="hero-buttons">
+<a href="#timeline" class="scroll-button">Explorar la historia ↓</a>
+<a href="#glosario" class="scroll-button secondary">📖 Ver glosario</a>
+</div>
+</header>
+
+<main>
+
+<section class="timeline-section" id="timeline">
+<div class="section-title">
+<div class="section-label">CAPÍTULO 01</div>
+<h2>La evolución de la electricidad</h2>
+<p>Un recorrido por los descubrimientos que cambiaron la historia de la humanidad.</p>
+</div>
+
+<div class="timeline">
+<div class="timeline-progress"></div>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">🧲</div>
+<div class="year">600 a.C.</div>
+<h3>Tales de Mileto</h3>
+<p>Descubre el magnetismo y la electricidad estática al frotar ámbar (<i>elektron</i>).</p>
+</div>
+</article>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">🔬</div>
+<div class="year">1600</div>
+<h3>William Gilbert</h3>
+<p>Define el término "electricidad" y diferencia este fenómeno del magnetismo. Es considerado el padre de la ciencia eléctrica.</p>
+</div>
+</article>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">🌩️</div>
+<div class="year">1752</div>
+<h3>Benjamin Franklin</h3>
+<p>Realiza su famoso experimento de la cometa durante una tormenta y demuestra la relación entre los rayos y la electricidad. Sus investigaciones conducen a la creación del pararrayos.</p>
+</div>
+</article>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">🔋</div>
+<div class="year">1800</div>
+<h3>Alessandro Volta</h3>
+<p>Inventa la pila voltaica, considerada la primera fuente de corriente eléctrica continua de la historia.</p>
+</div>
+</article>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">⚙️</div>
+<div class="year">1821</div>
+<h3>Michael Faraday</h3>
+<p>Crea uno de los primeros motores eléctricos y desarrolla investigaciones fundamentales sobre la inducción electromagnética y la generación de electricidad.</p>
+</div>
+</article>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">⚡</div>
+<div class="year">1888</div>
+<h3>Nikola Tesla</h3>
+<p>Desarrolla el motor de inducción y contribuye al desarrollo de sistemas de corriente alterna, fundamentales para transportar electricidad a largas distancias.</p>
+</div>
+</article>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">💡</div>
+<div class="year">1904</div>
+<h3>John Ambrose Fleming</h3>
+<p>Patenta el diodo de vacío o válvula termoiónica. Su invento permite controlar el flujo de corriente en una sola dirección y contribuye al desarrollo de la electrónica.</p>
+</div>
+</article>
+
+<article class="timeline-item">
+<div class="timeline-dot"></div>
+<div class="card">
+<div class="card-icon">🔴</div>
+<div class="year">1962</div>
+<h3>Nick Holonyak</h3>
+<p>Desarrolla el primer LED visible de uso práctico, de luz roja. Su trabajo impulsa el desarrollo de la iluminación de estado sólido y las pantallas modernas.</p>
+</div>
+</article>
+
+</div>
+</section>
+
+<section class="curiosity-section" id="curiosidad">
+<div class="section-title">
+<div class="section-label">CAPÍTULO 02</div>
+<h2>Dato curioso</h2>
+<p>La electricidad también está presente dentro de nuestro propio cuerpo.</p>
+</div>
+
+<div class="curiosity-box">
+
+<div class="curiosity-info">
+<div class="curiosity-icon">🧠⚡</div>
+<h2>¿Sabías que nuestro cerebro funciona con electricidad?</h2>
+<p>
+Las neuronas, que son las células encargadas de transmitir información por
+nuestro sistema nervioso, utilizan señales eléctricas y químicas para comunicarse.
+Estas señales se producen gracias al movimiento de partículas con carga, llamadas
+iones, como el sodio y el potasio. Cuando una neurona necesita enviar información,
+cambia temporalmente su voltaje y produce un impulso llamado potencial de acción.
+Gracias a estos fenómenos eléctricos podemos pensar, movernos, sentir y responder
+a lo que ocurre a nuestro alrededor.
+</p>
+<div class="curiosity-highlight">
+⚡ De cierta manera, nuestro cuerpo funciona como un sistema eléctrico extremadamente complejo.
+</div>
+</div>
+
+<div class="video-container">
+<iframe
+src="https://www.youtube.com/embed/B5jXOFMnNVk"
+title="¿Sabías que nuestro cerebro funciona con electricidad?"
+allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+allowfullscreen>
+</iframe>
+</div>
+
+</div>
+</section>
+
+<section class="glossary-section" id="glosario">
+<div class="section-title">
+<div class="section-label">CAPÍTULO 03</div>
+<h2>Glosario eléctrico</h2>
+<p>Conceptos técnicos fundamentales relacionados con la electricidad.</p>
+</div>
+
+<div class="glossary-grid">
+
+<div class="glossary-card"><div class="glossary-number">01</div><h3>Diferencia de potencial</h3><p>Magnitud que representa la diferencia de energía eléctrica entre dos puntos y que impulsa el movimiento de las cargas en un circuito.</p></div>
+<div class="glossary-card"><div class="glossary-number">02</div><h3>Resistividad</h3><p>Propiedad característica de un material que determina qué tanto se opone al paso de la corriente eléctrica.</p></div>
+<div class="glossary-card"><div class="glossary-number">03</div><h3>Conductividad eléctrica</h3><p>Capacidad de un material para permitir el desplazamiento de cargas eléctricas a través de él.</p></div>
+<div class="glossary-card"><div class="glossary-number">04</div><h3>Potencia eléctrica</h3><p>Cantidad de energía eléctrica transferida o transformada por unidad de tiempo.</p></div>
+<div class="glossary-card"><div class="glossary-number">05</div><h3>Carga eléctrica</h3><p>Propiedad física de la materia responsable de las interacciones eléctricas; puede ser positiva o negativa.</p></div>
+<div class="glossary-card"><div class="glossary-number">06</div><h3>Flujo de carga</h3><p>Desplazamiento ordenado de cargas eléctricas a través de un material conductor.</p></div>
+<div class="glossary-card"><div class="glossary-number">07</div><h3>Polaridad</h3><p>Identificación de los extremos positivo y negativo de una fuente eléctrica o elemento de un circuito.</p></div>
+<div class="glossary-card"><div class="glossary-number">08</div><h3>Fuente electromotriz</h3><p>Dispositivo capaz de proporcionar energía a las cargas eléctricas y mantener una diferencia de potencial.</p></div>
+<div class="glossary-card"><div class="glossary-number">09</div><h3>Fuerza electromotriz</h3><p>Energía suministrada por una fuente por cada unidad de carga que atraviesa el circuito.</p></div>
+<div class="glossary-card"><div class="glossary-number">10</div><h3>Impedancia</h3><p>Oposición total que presenta un circuito al paso de corriente eléctrica, especialmente en corriente alterna.</p></div>
+<div class="glossary-card"><div class="glossary-number">11</div><h3>Amperaje</h3><p>Denominación común de la intensidad de corriente eléctrica, cuya unidad de medida es el amperio.</p></div>
+<div class="glossary-card"><div class="glossary-number">12</div><h3>Ohmiaje</h3><p>Valor de resistencia eléctrica expresado en ohmios (Ω).</p></div>
+<div class="glossary-card"><div class="glossary-number">13</div><h3>Ionización</h3><p>Proceso mediante el cual un átomo o molécula gana o pierde electrones y adquiere una carga eléctrica neta.</p></div>
+<div class="glossary-card"><div class="glossary-number">14</div><h3>Electrólisis</h3><p>Proceso químico producido mediante el paso de corriente eléctrica a través de una sustancia conductora.</p></div>
+<div class="glossary-card"><div class="glossary-number">15</div><h3>Inducción electromagnética</h3><p>Fenómeno mediante el cual una variación del campo magnético puede generar una fuerza electromotriz.</p></div>
+<div class="glossary-card"><div class="glossary-number">16</div><h3>Campo eléctrico</h3><p>Región del espacio en la que una carga eléctrica experimenta una fuerza debido a la presencia de otras cargas.</p></div>
+<div class="glossary-card"><div class="glossary-number">17</div><h3>Campo magnético</h3><p>Región del espacio donde se manifiestan fuerzas asociadas con cargas eléctricas en movimiento y ciertos materiales.</p></div>
+<div class="glossary-card"><div class="glossary-number">18</div><h3>Electrostática</h3><p>Rama de la física que estudia las cargas eléctricas en reposo y sus interacciones.</p></div>
+<div class="glossary-card"><div class="glossary-number">19</div><h3>Electrodinámica</h3><p>Rama de la física que estudia el movimiento de las cargas eléctricas y los fenómenos relacionados con la corriente.</p></div>
+<div class="glossary-card"><div class="glossary-number">20</div><h3>Electroimán</h3><p>Dispositivo que produce un campo magnético mediante el paso de corriente eléctrica por una bobina.</p></div>
+
+</div>
+</section>
+
+<section class="circuits-section" id="circuitos">
+<div class="section-title">
+<div class="section-label">CAPÍTULO 04</div>
+<h2>Circuitos eléctricos</h2>
+<p>Comparación entre circuitos en serie, paralelo y mixtos.</p>
+</div>
+
+<div class="table-wrapper">
+<table class="comparison-table">
+<thead>
+<tr>
+<th>Característica</th>
+<th class="series">🔵 Serie</th>
+<th class="parallel">🟣 Paralelo</th>
+<th class="mixed">🟠 Mixto</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Conexión</td><td>Los componentes están conectados uno después de otro, formando un solo camino.</td><td>Los componentes están conectados en diferentes ramas.</td><td>Combina conexiones en serie y en paralelo.</td></tr>
+<tr><td>Camino de la corriente</td><td>Existe un solo camino para la corriente.</td><td>Existen varios caminos para la corriente.</td><td>Hay caminos únicos y caminos ramificados.</td></tr>
+<tr><td>Corriente</td><td>La corriente es la misma en todos los componentes.</td><td>La corriente se divide entre las diferentes ramas.</td><td>Depende de la parte del circuito que se analice.</td></tr>
+<tr><td>Voltaje</td><td>El voltaje de la fuente se reparte entre los componentes.</td><td>El voltaje es el mismo en cada rama.</td><td>El voltaje se distribuye según la combinación de conexiones.</td></tr>
+<tr><td>Resistencia total</td><td>Rt = R₁ + R₂ + R₃</td><td>Se calcula teniendo en cuenta las resistencias de cada rama.</td><td>Se combinan las partes en serie y paralelo según corresponda.</td></tr>
+<tr><td>Si un componente falla</td><td>Se interrumpe todo el circuito.</td><td>Las demás ramas pueden continuar funcionando.</td><td>Depende de dónde ocurra la falla.</td></tr>
+<tr><td>Ejemplo</td><td>Algunas cadenas de luces conectadas en un solo recorrido.</td><td>Instalación eléctrica de una vivienda.</td><td>Circuitos electrónicos que combinan ambos tipos.</td></tr>
+<tr><td>Ventaja</td><td>Es sencillo de construir y analizar.</td><td>Los componentes pueden funcionar de manera independiente.</td><td>Permite aprovechar características de ambos tipos.</td></tr>
+<tr><td>Desventaja</td><td>Si un componente se desconecta, se interrumpe todo.</td><td>Su análisis puede ser más complejo.</td><td>Su análisis es más complejo por combinar conexiones.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="final-section">
+<h2>De la electricidad estática<br>a la electrónica moderna</h2>
+<p>
+Cada descubrimiento abrió el camino hacia nuevas tecnologías que transformaron
+la sociedad y cambiaron para siempre nuestra forma de comprender y utilizar la energía eléctrica.
+</p>
+</section>
+
+<section class="author-section" id="autor">
+<div class="author-card">
+<div class="author-label">Proyecto académico</div>
+<div class="author-name">DAVID <span>CASTRO ALZATE</span></div>
+<div class="author-promo">PROM 2026</div>
+</div>
+</section>
+
+</main>
+
+<footer>
+⚡ Recorrido Histórico de la Electricidad
+<br><br>
+Elaborado por <strong>David Castro Alzate</strong> • <strong>PROM 2026</strong>
+</footer>
+
+<a href="#inicio" class="back-top">↑</a>
+
+<script>
+const timelineItems=document.querySelectorAll(".timeline-item");
+
+const observer=new IntersectionObserver((entries)=>{
+    entries.forEach((entry)=>{
+        if(entry.isIntersecting) entry.target.classList.add("visible");
+    });
+},{threshold:.15});
+
+timelineItems.forEach(item=>observer.observe(item));
+
+const progress=document.querySelector(".timeline-progress");
+const timeline=document.querySelector(".timeline");
+
+function updateProgress(){
+    const rect=timeline.getBoundingClientRect();
+    const windowHeight=window.innerHeight;
+    const timelineHeight=timeline.offsetHeight;
+
+    let progressHeight=windowHeight/2-rect.top;
+    progressHeight=Math.max(0,progressHeight);
+    progressHeight=Math.min(progressHeight,timelineHeight);
+
+    progress.style.height=progressHeight+"px";
+}
+
+window.addEventListener("scroll",updateProgress);
+window.addEventListener("resize",updateProgress);
+updateProgress();
+</script>
+
+</body>
+</html>
